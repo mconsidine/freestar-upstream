@@ -38,6 +38,7 @@ ZWO file is edited, no log is cleared.
 | Stage 3 cannot pass with only `bt`: `ssble` hands credentials to `ssnetd`, and the supervised switch needs `policy`, which can drop Wi-Fi | 8: stage 3 turns on `observe policy bt` and comes under the cable-path rules |
 | `8.8.8.8` stays an upstream: `asiair_dns.conf` sets `server=8.8.8.8`, and an added `--conf-dir` file adds upstreams rather than replacing it | 7: claim dropped; the name blocks are answered locally whatever the upstream |
 | `ssnet-try` must carry a component list; an empty file turns nothing on | 4.5: flag table says so, with an example |
+| (raised on PR 8) Under Freestar, drive mode may leave p8 mounted read-write on the host while a computer has it, so a flag written from a computer may be missed or damaged | 4.5: warning on the Freestar `ssnet-off` route; set it over SSH until checked |
 
 ## What changed in rev 4
 
@@ -451,7 +452,15 @@ Wi-Fi units:
 - **off, offline:** `ssnet-off` on p8 wins over both. The stock world's
   imager exports p8 over USB-C as on stock, so the owner can create it from
   any computer, as on a stock boot. If `/boot/Image` is not mounted the gate
-  cannot read the flag, so it enables nothing;
+  cannot read the flag, so it enables nothing. **Warning:** in drive mode
+  the host may keep p8 mounted read-write while the imager exports it (the
+  world's `/boot/Image` bind is a slave, so the imager's unmount on
+  plug-in does not reach the host). If so, a flag written from a computer
+  may not be seen and may be damaged by the host's next write. Until the
+  USB network design's stage 0 settles this
+  (`2026-12-22-usb-network-design.md`, 4.1), set `ssnet-off` over SSH on
+  Freestar and treat a computer-written one as unreliable. On a stock boot
+  the imager's unmount is the host's own, so the route stands there;
 - it writes `/run/freestar/ssnet/<component>` for each enabled component.
   Without them the host runs exactly today's Wi-Fi units. The `ttyS0`
   withholding of section 5 is tied to `bt`, so "off" leaves BSA alone on
